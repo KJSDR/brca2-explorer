@@ -1,0 +1,58 @@
+{
+  "version": "2",
+  "updated": "2026-12-13",
+  "note": "Applies to people with a harmful (pathogenic or likely pathogenic) BRCA2 variant as a group, never to one specific variant.",
+  "absolute_risk": {
+    "description": "Risk of developing the cancer by age 80",
+    "source": "BC Cancer Hereditary Cancer Program, BRCA2 Cancer Risks and Management (version March 2026)",
+    "source_url": "https://www.bccancer.bc.ca/coping-and-support-site/Documents/Hereditary%20Cancer%20Program/BRCA2.pdf",
+    "items": [
+      {"cancer": "Female breast", "brca2_low": 69, "brca2_high": 69, "brca2_text": "69%", "general_low": 12.5, "general_high": 12.5, "general_text": "12.5%"},
+      {"cancer": "Prostate", "brca2_low": 19, "brca2_high": 61, "brca2_text": "19 to 61%", "general_low": 12.5, "general_high": 12.5, "general_text": "12.5%"},
+      {"cancer": "Ovarian", "brca2_low": 20, "brca2_high": 20, "brca2_text": "20%", "general_low": 1, "general_high": 2, "general_text": "1 to 2%"},
+      {"cancer": "Pancreatic", "brca2_low": 5, "brca2_high": 10, "brca2_text": "5 to 10%", "general_low": 1.3, "general_high": 1.3, "general_text": "1.3%"},
+      {"cancer": "Male breast", "brca2_low": 7, "brca2_high": 7, "brca2_text": "7%", "general_low": 0, "general_high": 1, "general_text": "less than 1%"}
+    ]
+  },
+  "relative_risk": {
+    "description": "Relative risk compared with people without a harmful BRCA2 variant",
+    "source": "Li et al., Journal of Clinical Oncology 2022;40(14):1529-1541",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/35077220/",
+    "items": [
+      {"cancer": "Male breast", "rr": 44.0, "ci_low": 21.3, "ci_high": 90.9},
+      {"cancer": "Stomach", "rr": 3.69, "ci_low": 2.40, "ci_high": 5.67},
+      {"cancer": "Pancreatic", "rr": 3.34, "ci_low": 2.21, "ci_high": 5.06},
+      {"cancer": "Prostate", "rr": 2.22, "ci_low": 1.63, "ci_high": 3.03}
+    ],
+    "stomach_by_sex": {"female_rr": 6.89, "male_rr": 2.76}
+  },
+  "other_estimates": {
+    "description": "The same cancers as estimated by the US National Cancer Institute",
+    "source": "National Cancer Institute, BRCA Gene Changes: Cancer Risk and Genetic Testing (reviewed July 19, 2024)",
+    "source_url": "https://www.cancer.gov/about-cancer/causes-prevention/genetics/brca-fact-sheet",
+    "items": [
+      {"cancer": "Female breast", "brca2_text": "more than 60% (BRCA1 or BRCA2 combined)", "general_text": "about 13%", "timeframe": "lifetime"},
+      {"cancer": "Prostate", "brca2_text": "19 to 61%", "general_text": "about 10.6%", "timeframe": "by age 80"},
+      {"cancer": "Ovarian", "brca2_text": "13 to 29%", "general_text": "about 1.1%", "timeframe": "lifetime"},
+      {"cancer": "Pancreatic", "brca2_text": "5 to 10%", "general_text": "about 1.7%", "timeframe": "lifetime"},
+      {"cancer": "Male breast", "brca2_text": "1.8 to 7.1%", "general_text": "about 0.1%", "timeframe": "by age 70"}
+    ]
+  },
+  "notes": [
+    {
+      "text": "Women who already had breast cancer: 27% develop cancer in the other breast within 10 years after a premenopausal breast cancer, and 9% after a postmenopausal one.",
+      "source": "BC Cancer (version March 2026)",
+      "source_url": "https://www.bccancer.bc.ca/coping-and-support-site/Documents/Hereditary%20Cancer%20Program/BRCA2.pdf"
+    },
+    {
+      "text": "The higher stomach cancer risk was larger for women (relative risk 6.89) than for men (2.76).",
+      "source": "Li et al., JCO 2022",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/35077220/"
+    },
+    {
+      "text": "Some studies suggest a small increase in melanoma (skin and eye) risk. This link is not yet confirmed.",
+      "source": "BC Cancer; National Cancer Institute",
+      "source_url": "https://www.cancer.gov/about-cancer/causes-prevention/genetics/brca-fact-sheet"
+    }
+  ]
+}
