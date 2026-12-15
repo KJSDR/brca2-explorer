@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { nav } from './api'
+import { nav, useGet, type Stats } from './api'
 import About from './pages/About'
 import Cancers from './pages/Cancers'
 import Detail from './pages/Detail'
@@ -23,6 +23,8 @@ export default function App() {
   const route = useRoute()
   const [path] = route.split('?')
   const variant = path.match(/^\/variant\/(\d+)$/)
+  // The date the ClinVar data was downloaded, so it moves forward on its own with each rebuild.
+  const updated = useGet<Stats>('/api/stats').data?.meta.download_date
 
   let page
   if (variant) page = <Detail id={Number(variant[1])} />
@@ -52,7 +54,14 @@ export default function App() {
       <main className="mx-auto max-w-4xl px-4 py-8">{page}</main>
       <footer className="mx-auto max-w-4xl px-4 pb-8 text-xs text-gray-500">
         Educational project. Data from ClinVar and UniProt. Not a medical tool.
+        {updated && <> – Last updated {fmtDate(updated)}</>}
       </footer>
     </div>
   )
+}
+
+/** 2026-12-15 -> December 15, 2026. Read as a calendar date, so no time zone can shift it a day. */
+function fmtDate(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 }
