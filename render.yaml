@@ -11,3 +11,5 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
+      - key: NODE_VERSION
+        value: 22.12.0
