@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { GROUP_COLOR, GROUP_LABEL, get, type Group } from './api'
+import { GROUP_COLOR, GROUP_LABEL, get, shortName, type Group } from './api'
 
 interface Suggestion { variation_id: number; name: string; hgvs_c: string | null; hgvs_p: string | null; group_name: Group }
 
@@ -58,8 +58,8 @@ export default function SearchBox({ value, onChange, onSubmit }: {
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: GROUP_COLOR[s.group_name] }}
                   title={GROUP_LABEL[s.group_name]} aria-hidden />
                 <span className="sr-only">{GROUP_LABEL[s.group_name]}:</span>
-                <span className="truncate font-mono">{s.hgvs_c ?? s.name}</span>
-                <span className="ml-auto shrink-0 font-mono text-gray-500">{s.hgvs_p}</span>
+                <span className="truncate font-mono">{shortName(s.hgvs_c ?? s.name)}</span>
+                <span className="ml-auto max-w-[45%] shrink-0 truncate font-mono text-gray-500">{s.hgvs_p && shortName(s.hgvs_p)}</span>
               </li>
             ))}
           </ul>

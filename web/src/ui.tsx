@@ -1,4 +1,5 @@
-import { DISCLAIMER, GROUP_COLOR, GROUP_LABEL, type Group } from './api'
+import { useState } from 'react'
+import { CONSEQUENCE_INFO, DISCLAIMER, GROUP_COLOR, GROUP_INFO, GROUP_LABEL, type Group } from './api'
 
 export function LoadError() {
   return (
@@ -63,5 +64,50 @@ export function StarsLegend() {
         {STAR_MEANING.map((m, n) => <li key={n}><Stars n={n} /> <span className="ml-1">{m}</span></li>).reverse()}
       </ul>
     </details>
+  )
+}
+
+/**
+ * A word with a dotted underline that shows its definition on hover, keyboard focus or tap.
+ * The tip is position: fixed so a scrolling table around it cannot clip it.
+ */
+export function Term({ children, info }: { children: React.ReactNode; info?: string }) {
+  const [at, setAt] = useState<{ x: number; y: number; below: boolean } | null>(null)
+  if (!info) return <>{children}</>
+  const show = (e: React.SyntheticEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const below = r.top < 120 // not enough room above
+    setAt({ x: Math.max(8, Math.min(r.left, innerWidth - 264)), y: below ? r.bottom + 4 : r.top - 4, below })
+  }
+  const hide = () => setAt(null)
+  return (
+    <span tabIndex={0} onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}
+      className="cursor-help underline decoration-gray-400 decoration-dotted underline-offset-2">
+      {children}
+      {at && (
+        <span role="tooltip" style={{ left: at.x, top: at.y, transform: at.below ? undefined : 'translateY(-100%)' }}
+          className="pointer-events-none fixed z-50 block w-64 rounded bg-gray-900 px-2.5 py-1.5 text-left font-sans text-xs font-normal leading-snug text-white shadow-lg">
+          {info}
+        </span>
+      )}
+    </span>
+  )
+}
+
+export const Consequence = ({ c }: { c: string }) => <Term info={CONSEQUENCE_INFO[c]}>{c}</Term>
+
+/** Explains the filters picked on the Search page. */
+export function FilterInfo({ group, consequence }: { group?: Group; consequence?: string }) {
+  const items: [string, string][] = []
+  if (group) items.push([GROUP_LABEL[group], GROUP_INFO[group]])
+  if (consequence && CONSEQUENCE_INFO[consequence])
+    items.push([consequence[0].toUpperCase() + consequence.slice(1), CONSEQUENCE_INFO[consequence]])
+  if (!items.length) return null
+  return (
+    <dl className="space-y-1.5 rounded border border-gray-200 bg-white p-3 text-sm">
+      {items.map(([k, v]) => (
+        <div key={k}><dt className="inline font-medium">{k}: </dt><dd className="inline text-gray-700">{v}</dd></div>
+      ))}
+    </dl>
   )
 }

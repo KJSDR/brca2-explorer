@@ -34,9 +34,9 @@ export default function App() {
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <header className="border-b bg-white">
-        <nav className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <a href="#/" className="flex items-center gap-2 font-semibold">
-            <img src="/logo.png" alt="" className="h-8 w-auto" />
+        <nav className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6">
+          <a href="#/" className="flex items-center gap-3 text-lg font-semibold">
+            <img src="/logo.png" alt="" className="h-16 w-auto" />
             BRCA2 Variant Explorer
           </a>
           <div className="flex gap-4 text-sm">

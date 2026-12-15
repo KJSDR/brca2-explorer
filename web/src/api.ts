@@ -66,6 +66,44 @@ export async function get<T>(path: string): Promise<T> {
 export const GROUPS: Group[] = ['harmful', 'uncertain', 'harmless', 'conflicting', 'other']
 export const CONSEQUENCES = ['frameshift', 'nonsense', 'splice site', 'missense', 'synonymous', 'in-frame', 'intronic', 'other']
 
+/** Plain-language meaning of each consequence, as assigned in pipeline/build.py. */
+export const CONSEQUENCE_INFO: Record<string, string> = {
+  frameshift: 'Adds or removes letters in a number that is not a multiple of 3. The DNA is read in 3-letter "words", '
+    + 'so everything after the change is read wrongly and the protein is usually cut short.',
+  nonsense: 'Changes the code so it reads "stop" too early. The protein is cut short at that point.',
+  'splice site': 'Sits at an edge where an exon meets an intron. Cells use these edges to cut and join the gene\'s '
+    + 'message, so a change here can make them skip or keep the wrong piece.',
+  missense: 'Swaps one amino acid (a protein building block) for another. Some swaps change nothing; '
+    + 'others break the protein.',
+  synonymous: 'Changes a DNA letter but not the amino acid it codes for, so the protein stays the same. '
+    + 'Also called "silent".',
+  'in-frame': 'Adds or removes whole 3-letter words. The protein gains or loses a few amino acids '
+    + 'but is otherwise read correctly.',
+  intronic: 'Inside an intron, the part of the gene that is cut out before the protein is made, '
+    + 'and away from its edges.',
+  other: 'Changes that fit none of the types above, for example in the untranslated ends of the gene, '
+    + 'or large deletions and duplications.',
+}
+
+/** What each classification means, in more words than GROUP_HINT. */
+export const GROUP_INFO: Record<Group, string> = {
+  harmful: 'ClinVar classifies these as pathogenic or likely pathogenic: there is enough evidence that they '
+    + 'raise cancer risk.',
+  uncertain: 'Variants of uncertain significance. There is not yet enough evidence to say whether they are harmful.',
+  harmless: 'ClinVar classifies these as benign or likely benign: the evidence says they do not raise cancer risk.',
+  conflicting: 'Labs that sent results to ClinVar disagree about these, so no single answer is given.',
+  other: 'No classification was given, or one that fits none of the groups above (for example "drug response").',
+}
+
+/**
+ * Some names spell out hundreds of inserted DNA letters or dozens of amino acids. Long runs are cut short with a
+ * count: c.156_157insGCCGGG…(292 nt), p.Ala1799_Tyr1800insSerLeuSer…Ter(25 aa). The last amino acid is kept, so a
+ * stop (Ter) stays visible. The full name stays on the variant page.
+ */
+export const shortName = (s: string) => s
+  .replace(/[ACGTN]{16,}/g, m => `${m.slice(0, 6)}…(${m.length} nt)`)
+  .replace(/(?:[A-Z][a-z]{2}){6,}/g, m => `${m.slice(0, 9)}…${m.slice(-3)}(${m.length / 3} aa)`)
+
 export const GROUP_LABEL: Record<Group, string> = {
   harmful: 'Harmful',
   uncertain: 'Uncertain',

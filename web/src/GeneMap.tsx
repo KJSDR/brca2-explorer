@@ -1,4 +1,5 @@
-import type { Domain } from './api'
+import { useState } from 'react'
+import { num, type Domain } from './api'
 
 const LENGTH = 3418
 const W = 800
@@ -18,21 +19,32 @@ export default function GeneMap({ domains, marker, bars, binSize = 50, color = '
   const top = barH + (marker ? 40 : 8) // room for the marker's label
   const max = Math.max(1, ...(bars ?? []).map(b => b.n))
   const H = top + 70
+  const [hover, setHover] = useState<number | null>(null) // bin start under the pointer
+  const hovered = bars?.find(b => b.start === hover)
 
   return (
     <div className="overflow-x-auto">
       <svg viewBox={`-10 0 ${W + 20} ${H}`} className="w-full min-w-[640px]" role="img"
       aria-label="BRCA2 protein map with BRC repeats, PALB2-binding region and TR2 region">
       {bars?.map(b => {
-        const h = (b.n / max) * (barH - 10)
+        const h = (b.n / max) * (barH - 22)
+        const w = (binSize / LENGTH) * W
         return (
-          <rect key={b.start} x={x(b.start) + 1} width={Math.max(1, (binSize / LENGTH) * W - 2)}
-            y={barH - h} height={h} rx={2} fill={color}>
-            <title>{`Amino acids ${b.start}–${b.start + binSize - 1}: ${b.n} variants`}</title>
-          </rect>
+          <g key={b.start} onMouseEnter={() => setHover(b.start)} onMouseLeave={() => setHover(null)}
+            onClick={() => setHover(b.start)}>
+            {/* full-height hit area, so short bars are as easy to hover as tall ones */}
+            <rect x={x(b.start)} width={w} y={0} height={barH} fill={hover === b.start ? '#f3f4f6' : 'transparent'} />
+            <rect x={x(b.start) + 1} width={Math.max(1, w - 2)} y={barH - h} height={h} rx={2} fill={color} />
+          </g>
         )
       })}
-      {bars && <text x={0} y={10} fontSize={11} fill="#666">max {max} per {binSize} aa</text>}
+      {bars && (
+        <text x={W} y={10} fontSize={11} fill={hovered ? '#191919' : '#666'} textAnchor="end">
+          {hovered
+            ? `Amino acids ${num(hovered.start)}–${num(Math.min(hovered.start + binSize - 1, LENGTH))}: ${num(hovered.n)} variant${hovered.n === 1 ? '' : 's'}`
+            : `Tallest bar: ${num(max)} variants. Hover or tap a bar for its count.`}
+        </text>
+      )}
 
       <rect x={0} y={top} width={W} height={16} rx={3} fill="#e5e7eb" />
       {domains.map(d => (

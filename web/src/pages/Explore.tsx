@@ -1,13 +1,41 @@
 import { useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { CONSEQUENCES, GROUPS, GROUP_COLOR, GROUP_LABEL, num, useGet, type Group, type Stats } from '../api'
+import { CONSEQUENCES, CONSEQUENCE_INFO, GROUPS, GROUP_COLOR, GROUP_LABEL, num, useGet, type Group, type Stats } from '../api'
 import GeneMap from '../GeneMap'
-import { LegendRow, LoadError } from '../ui'
+import { Consequence, LegendRow, LoadError } from '../ui'
 
 const axis = { fontSize: 12, fill: '#666' }
 const STARS = [0, 1, 2, 3]  // no BRCA2 variant has 4 stars (practice guideline)
 // Ordinal blue ramp (reference palette steps 250, 350, 600, 700): more stars, darker.
 const STAR_COLOR = ['#84b9f3', '#519ced', '#1757ac', '#0e3d7e']
+
+/** Y-axis label that shows the consequence's definition on hover (HTML inside the SVG, so it can reuse Term). */
+function ConsequenceTick({ x, y, payload }: { x?: number; y?: number; payload?: { value: string } }) {
+  return (
+    <foreignObject x={(x ?? 0) - 92} y={(y ?? 0) - 10} width={88} height={20}>
+      <div className="text-right text-xs leading-5 text-[#666]"><Consequence c={payload?.value ?? ''} /></div>
+    </foreignObject>
+  )
+}
+
+/** Bar tooltip: counts per classification, then what the consequence means. */
+function ConsequenceTooltip({ active, payload, label }: any) {
+  if (!active || !payload?.length) return null
+  return (
+    <div className="max-w-xs rounded border bg-white p-2.5 text-xs shadow">
+      <p className="font-medium">{label}</p>
+      <ul className="mt-1 space-y-0.5">
+        {payload.map((p: any) => (
+          <li key={p.dataKey} className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm" style={{ background: p.color }} />
+            {p.name}<span className="ml-auto pl-3 tabular-nums">{num(p.value)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 border-t pt-2 text-gray-600">{CONSEQUENCE_INFO[label]}</p>
+    </div>
+  )
+}
 
 export default function Explore() {
   const { data: s, error } = useGet<Stats>('/api/stats')
@@ -91,13 +119,16 @@ export default function Explore() {
 
       <section className="rounded border bg-white p-4">
         <h2 className="font-medium">Variants by consequence</h2>
+        <p className="mb-2 text-sm text-gray-600">
+          What kind of change each variant makes to the DNA. Hover a type, or its bar, to see what it means.
+        </p>
         <LegendRow items={GROUPS.map(g => ({ label: GROUP_LABEL[g], color: GROUP_COLOR[g] }))} />
         <ResponsiveContainer width="100%" height={340}>
           <BarChart data={byConsequence} layout="vertical" margin={{ left: 20, right: 20 }}>
             <XAxis type="number" tick={axis} tickFormatter={num} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="consequence" tick={axis} width={90} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="consequence" tick={<ConsequenceTick />} width={96} axisLine={false} tickLine={false} />
             <CartesianGrid horizontal={false} stroke="#eee" />
-            <Tooltip cursor={{ fill: '#f3f4f6' }} />
+            <Tooltip cursor={{ fill: '#f3f4f6' }} content={<ConsequenceTooltip />} />
             {GROUPS.map(g => (
               <Bar key={g} dataKey={g} name={GROUP_LABEL[g]} stackId="a" isAnimationActive={false} fill={GROUP_COLOR[g]}
                 stroke="#fff" strokeWidth={1} barSize={22} />
@@ -121,7 +152,7 @@ export default function Explore() {
         <GeneMap domains={s.domains} bars={bars} color={GROUP_COLOR[posGroup]} />
         <p className="mt-2 text-xs text-gray-500">
           Variants with a protein position, counted per 50 amino acids. Intronic and untranslated variants are not shown.
-          Hover a bar for its count.
+          Hover or tap a bar for its count.
         </p>
       </section>
     </div>

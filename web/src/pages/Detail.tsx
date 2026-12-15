@@ -1,6 +1,6 @@
-import { GROUP_HINT, NOT_FOUND, UNCERTAIN, nav, num, useGet, type Variant } from '../api'
+import { GROUP_HINT, NOT_FOUND, UNCERTAIN, nav, num, shortName, useGet, type Variant } from '../api'
 import GeneMap from '../GeneMap'
-import { Disclaimer, GroupBadge, LoadError, Stars, StarsLegend } from '../ui'
+import { Consequence, Disclaimer, GroupBadge, LoadError, Stars, StarsLegend } from '../ui'
 
 export default function Detail({ id }: { id: number }) {
   const { data: v, error } = useGet<Variant>(`/api/variants/${id}`)
@@ -25,9 +25,9 @@ export default function Detail({ id }: { id: number }) {
       <Stars n={v.stars} /> <span className="ml-2 text-gray-600">{v.review_status}</span>
       <div className="mt-1"><StarsLegend /></div>
     </>],
-    ['Consequence', v.consequence],
+    ['Consequence', <Consequence key="c" c={v.consequence} />],
     ['Variant type', v.type],
-    ['Protein change', v.hgvs_p ?? '—'],
+    ['Protein change', <span key="p" className="break-all">{v.hgvs_p ?? '—'}</span>],
     ['rsID', v.rsid ?? '—'],
     ['ClinVar VariationID', v.variation_id],
     ['Last evaluated', v.last_evaluated ?? '—'],
@@ -39,8 +39,13 @@ export default function Detail({ id }: { id: number }) {
         {nav.inApp
           ? <button onClick={() => history.back()} className="text-sm text-blue-700 hover:underline">← Back</button>
           : <a href="#/" className="text-sm text-blue-700 hover:underline">← Search</a>}
-        <h1 className="mt-2 break-all font-mono text-2xl font-semibold">{v.hgvs_c ?? v.name}</h1>
-        <p className="mt-1 break-all font-mono text-sm text-gray-500">{v.name}</p>
+        <h1 className="mt-2 break-words font-mono text-2xl font-semibold">{shortName(v.hgvs_c ?? v.name)}</h1>
+        {v.name.length > 120
+          ? <details className="mt-1 text-sm text-gray-500">
+              <summary className="cursor-pointer">Full ClinVar name ({num(v.name.length)} characters)</summary>
+              <p className="mt-1 max-h-40 overflow-y-auto break-all rounded bg-gray-100 p-2 font-mono">{v.name}</p>
+            </details>
+          : <p className="mt-1 break-all font-mono text-sm text-gray-500">{v.name}</p>}
       </div>
 
       <div className="rounded border bg-white p-4">
